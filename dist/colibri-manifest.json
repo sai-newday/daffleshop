@@ -1,0 +1,1623 @@
+{
+  "metadata": {
+    "colibri_version": "0.3.6",
+    "generated_at": "2026-07-07T15:37:10Z",
+    "adapter_type": "duckdb",
+    "dbt_version": "1.10.22",
+    "dbt_schema_version": "https://schemas.getdbt.com/dbt/manifest/v12.json",
+    "dbt_invocation_id": "c124df24-f8ba-4441-bcd3-1dc07e563342",
+    "dbt_project_name": "daffleshop",
+    "dbt_project_id": "014ec128e06f5a3e",
+    "total_model_count": 6,
+    "unmaterialized_model_count": 0
+  },
+  "nodes": {
+    "model.daffleshop.colibri_union_lineage": {
+      "id": "model.daffleshop.colibri_union_lineage",
+      "name": "colibri_union_lineage",
+      "fullName": "model.daffleshop.colibri_union_lineage",
+      "nodeType": "model",
+      "materialized": "table",
+      "modelType": "unknown",
+      "database": "daffleshop",
+      "schema": "main",
+      "path": "models/mesh/colibri_union_lineage.sql",
+      "description": "",
+      "contractEnforced": false,
+      "rawCode": "-- Union lineage model for Colibri cross-model traceability\nwith from_order_details as (\n    select\n        order_id,\n        customer_id,\n        order_date,\n        status,\n        amount,\n        cast(null as varchar) as order_size,\n        cast(null as varchar) as fulfillment_category,\n        cast(null as bigint) as order_count,\n        cast(null as double) as total_revenue,\n        'jaffle_order_details' as record_source\n    from {{ ref('jaffle_order_details') }}\n),\nfrom_order_enrichment as (\n    select\n        order_id,\n        customer_id,\n        order_date,\n        status,\n        amount,\n        order_size,\n        fulfillment_category,\n        cast(null as bigint) as order_count,\n        cast(null as double) as total_revenue,\n        'local_order_enrichment' as record_source\n    from {{ ref('local_order_enrichment') }}\n),\nfrom_revenue_summary as (\n    select\n        cast(null as varchar) as order_id,\n        cast(null as varchar) as customer_id,\n        cast(null as date) as order_date,\n        cast(null as varchar) as status,\n        cast(null as double) as amount,\n        order_size,\n        fulfillment_category,\n        order_count,\n        total_revenue,\n        'local_revenue_summary' as record_source\n    from {{ ref('local_revenue_summary') }}\n)\n\nselect * from from_order_details\nunion all\nselect * from from_order_enrichment\nunion all\nselect * from from_revenue_summary",
+      "compiledCode": "-- Union lineage model for Colibri cross-model traceability\nwith from_order_details as (\n    select\n        order_id,\n        customer_id,\n        order_date,\n        status,\n        amount,\n        cast(null as varchar) as order_size,\n        cast(null as varchar) as fulfillment_category,\n        cast(null as bigint) as order_count,\n        cast(null as double) as total_revenue,\n        'jaffle_order_details' as record_source\n    from \"daffleshop\".\"main\".\"jaffle_order_details\"\n),\nfrom_order_enrichment as (\n    select\n        order_id,\n        customer_id,\n        order_date,\n        status,\n        amount,\n        order_size,\n        fulfillment_category,\n        cast(null as bigint) as order_count,\n        cast(null as double) as total_revenue,\n        'local_order_enrichment' as record_source\n    from \"daffleshop\".\"main\".\"local_order_enrichment\"\n),\nfrom_revenue_summary as (\n    select\n        cast(null as varchar) as order_id,\n        cast(null as varchar) as customer_id,\n        cast(null as date) as order_date,\n        cast(null as varchar) as status,\n        cast(null as double) as amount,\n        order_size,\n        fulfillment_category,\n        order_count,\n        total_revenue,\n        'local_revenue_summary' as record_source\n    from \"daffleshop\".\"main\".\"local_revenue_summary\"\n)\n\nselect * from from_order_details\nunion all\nselect * from from_order_enrichment\nunion all\nselect * from from_revenue_summary",
+      "refs": [
+        {
+          "name": "jaffle_order_details",
+          "package": null,
+          "version": null
+        },
+        {
+          "name": "local_order_enrichment",
+          "package": null,
+          "version": null
+        },
+        {
+          "name": "local_revenue_summary",
+          "package": null,
+          "version": null
+        }
+      ],
+      "tags": [],
+      "columns": {
+        "order_id": {
+          "columnName": "order_id",
+          "hasLineage": true,
+          "dataType": "VARCHAR",
+          "lineageType": "transformation"
+        },
+        "customer_id": {
+          "columnName": "customer_id",
+          "hasLineage": true,
+          "dataType": "VARCHAR",
+          "lineageType": "transformation"
+        },
+        "order_date": {
+          "columnName": "order_date",
+          "hasLineage": true,
+          "dataType": "DATE",
+          "lineageType": "transformation"
+        },
+        "status": {
+          "columnName": "status",
+          "hasLineage": true,
+          "dataType": "VARCHAR",
+          "lineageType": "transformation"
+        },
+        "amount": {
+          "columnName": "amount",
+          "hasLineage": true,
+          "dataType": "DOUBLE",
+          "lineageType": "transformation"
+        },
+        "order_size": {
+          "columnName": "order_size",
+          "hasLineage": true,
+          "dataType": "VARCHAR",
+          "lineageType": "transformation"
+        },
+        "fulfillment_category": {
+          "columnName": "fulfillment_category",
+          "hasLineage": true,
+          "dataType": "VARCHAR",
+          "lineageType": "transformation"
+        },
+        "order_count": {
+          "columnName": "order_count",
+          "hasLineage": true,
+          "dataType": "BIGINT",
+          "lineageType": "transformation"
+        },
+        "total_revenue": {
+          "columnName": "total_revenue",
+          "hasLineage": true,
+          "dataType": "DOUBLE",
+          "lineageType": "transformation"
+        },
+        "record_source": {
+          "columnName": "record_source",
+          "hasLineage": false,
+          "dataType": "VARCHAR",
+          "description": "",
+          "tests": [
+            {
+              "unique_id": "test.daffleshop.not_null_colibri_union_lineage_record_source.814027ab5a",
+              "name": "not_null",
+              "namespace": null,
+              "config": {
+                "severity": "ERROR",
+                "warn_if": "!= 0",
+                "error_if": "!= 0"
+              },
+              "kwargs": {
+                "column_name": "record_source",
+                "model": "{{ get_where_subquery(ref('colibri_union_lineage')) }}"
+              },
+              "compiled_code": "\n    \n    \n\n\n\nselect record_source\nfrom \"daffleshop\".\"main\".\"colibri_union_lineage\"\nwhere record_source is null\n\n\n"
+            }
+          ],
+          "lineageType": "unknown"
+        }
+      },
+      "relationName": "\"daffleshop\".\"main\".\"colibri_union_lineage\""
+    },
+    "model.daffleshop.jaffle_order_details": {
+      "id": "model.daffleshop.jaffle_order_details",
+      "name": "jaffle_order_details",
+      "fullName": "model.daffleshop.jaffle_order_details",
+      "nodeType": "model",
+      "materialized": "table",
+      "modelType": "unknown",
+      "database": "daffleshop",
+      "schema": "main",
+      "path": "models/mesh/jaffle_order_details.sql",
+      "description": "",
+      "contractEnforced": false,
+      "rawCode": "-- Raw order data from jaffleshop public model\nselect\n    order_id,\n    customer_id,\n    order_date,\n    status,\n    amount\nfrom {{ source('jaffleshop', 'public_orders') }}",
+      "compiledCode": "-- Raw order data from jaffleshop public model\nselect\n    order_id,\n    customer_id,\n    order_date,\n    status,\n    amount\nfrom \"daffleshop\".\"main\".\"public_orders\"",
+      "refs": [],
+      "tags": [],
+      "columns": {
+        "order_id": {
+          "columnName": "order_id",
+          "hasLineage": true,
+          "dataType": "INTEGER",
+          "description": "",
+          "tests": [
+            {
+              "unique_id": "test.daffleshop.not_null_jaffle_order_details_order_id.9c5425f68b",
+              "name": "not_null",
+              "namespace": null,
+              "config": {
+                "severity": "ERROR",
+                "warn_if": "!= 0",
+                "error_if": "!= 0"
+              },
+              "kwargs": {
+                "column_name": "order_id",
+                "model": "{{ get_where_subquery(ref('jaffle_order_details')) }}"
+              },
+              "compiled_code": "\n    \n    \n\n\n\nselect order_id\nfrom \"daffleshop\".\"main\".\"jaffle_order_details\"\nwhere order_id is null\n\n\n"
+            },
+            {
+              "unique_id": "test.daffleshop.unique_jaffle_order_details_order_id.da7b3dd9ce",
+              "name": "unique",
+              "namespace": null,
+              "config": {
+                "severity": "ERROR",
+                "warn_if": "!= 0",
+                "error_if": "!= 0"
+              },
+              "kwargs": {
+                "column_name": "order_id",
+                "model": "{{ get_where_subquery(ref('jaffle_order_details')) }}"
+              },
+              "compiled_code": "\n    \n    \n\nselect\n    order_id as unique_field,\n    count(*) as n_records\n\nfrom \"daffleshop\".\"main\".\"jaffle_order_details\"\nwhere order_id is not null\ngroup by order_id\nhaving count(*) > 1\n\n\n"
+            }
+          ],
+          "lineageType": "pass-through"
+        },
+        "customer_id": {
+          "columnName": "customer_id",
+          "hasLineage": true,
+          "dataType": "INTEGER",
+          "lineageType": "pass-through"
+        },
+        "order_date": {
+          "columnName": "order_date",
+          "hasLineage": true,
+          "dataType": "DATE",
+          "lineageType": "pass-through"
+        },
+        "status": {
+          "columnName": "status",
+          "hasLineage": true,
+          "dataType": "VARCHAR",
+          "lineageType": "pass-through"
+        },
+        "amount": {
+          "columnName": "amount",
+          "hasLineage": true,
+          "dataType": "DOUBLE",
+          "lineageType": "pass-through"
+        }
+      },
+      "relationName": "\"daffleshop\".\"main\".\"jaffle_order_details\""
+    },
+    "model.daffleshop.local_order_enrichment": {
+      "id": "model.daffleshop.local_order_enrichment",
+      "name": "local_order_enrichment",
+      "fullName": "model.daffleshop.local_order_enrichment",
+      "nodeType": "model",
+      "materialized": "table",
+      "modelType": "unknown",
+      "database": "daffleshop",
+      "schema": "main",
+      "path": "models/mesh/local_order_enrichment.sql",
+      "description": "",
+      "contractEnforced": false,
+      "rawCode": "-- Enrich orders with size and recency categories\nselect\n    order_id,\n    customer_id,\n    order_date,\n    status,\n    amount,\n    case\n        when amount >= 30 then 'large'\n        when amount >= 15 then 'medium'\n        else 'small'\n    end as order_size,\n    case\n        when status = 'return_pending' or status = 'returned' then 'returned'\n        when status = 'shipped' or status = 'completed' then 'fulfilled'\n        else 'in_progress'\n    end as fulfillment_category\nfrom {{ ref('jaffle_order_details') }}",
+      "compiledCode": "-- Enrich orders with size and recency categories\nselect\n    order_id,\n    customer_id,\n    order_date,\n    status,\n    amount,\n    case\n        when amount >= 30 then 'large'\n        when amount >= 15 then 'medium'\n        else 'small'\n    end as order_size,\n    case\n        when status = 'return_pending' or status = 'returned' then 'returned'\n        when status = 'shipped' or status = 'completed' then 'fulfilled'\n        else 'in_progress'\n    end as fulfillment_category\nfrom \"daffleshop\".\"main\".\"jaffle_order_details\"",
+      "refs": [
+        {
+          "name": "jaffle_order_details",
+          "package": null,
+          "version": null
+        }
+      ],
+      "tags": [],
+      "columns": {
+        "order_id": {
+          "columnName": "order_id",
+          "hasLineage": true,
+          "dataType": "INTEGER",
+          "description": "",
+          "tests": [
+            {
+              "unique_id": "test.daffleshop.not_null_local_order_enrichment_order_id.931ce74328",
+              "name": "not_null",
+              "namespace": null,
+              "config": {
+                "severity": "ERROR",
+                "warn_if": "!= 0",
+                "error_if": "!= 0"
+              },
+              "kwargs": {
+                "column_name": "order_id",
+                "model": "{{ get_where_subquery(ref('local_order_enrichment')) }}"
+              },
+              "compiled_code": "\n    \n    \n\n\n\nselect order_id\nfrom \"daffleshop\".\"main\".\"local_order_enrichment\"\nwhere order_id is null\n\n\n"
+            },
+            {
+              "unique_id": "test.daffleshop.unique_local_order_enrichment_order_id.39d1e761ba",
+              "name": "unique",
+              "namespace": null,
+              "config": {
+                "severity": "ERROR",
+                "warn_if": "!= 0",
+                "error_if": "!= 0"
+              },
+              "kwargs": {
+                "column_name": "order_id",
+                "model": "{{ get_where_subquery(ref('local_order_enrichment')) }}"
+              },
+              "compiled_code": "\n    \n    \n\nselect\n    order_id as unique_field,\n    count(*) as n_records\n\nfrom \"daffleshop\".\"main\".\"local_order_enrichment\"\nwhere order_id is not null\ngroup by order_id\nhaving count(*) > 1\n\n\n"
+            }
+          ],
+          "lineageType": "pass-through"
+        },
+        "customer_id": {
+          "columnName": "customer_id",
+          "hasLineage": true,
+          "dataType": "INTEGER",
+          "lineageType": "pass-through"
+        },
+        "order_date": {
+          "columnName": "order_date",
+          "hasLineage": true,
+          "dataType": "DATE",
+          "lineageType": "pass-through"
+        },
+        "status": {
+          "columnName": "status",
+          "hasLineage": true,
+          "dataType": "VARCHAR",
+          "lineageType": "pass-through"
+        },
+        "amount": {
+          "columnName": "amount",
+          "hasLineage": true,
+          "dataType": "DOUBLE",
+          "lineageType": "pass-through"
+        },
+        "order_size": {
+          "columnName": "order_size",
+          "hasLineage": true,
+          "dataType": "VARCHAR",
+          "lineageType": "transformation"
+        },
+        "fulfillment_category": {
+          "columnName": "fulfillment_category",
+          "hasLineage": true,
+          "dataType": "VARCHAR",
+          "lineageType": "transformation"
+        }
+      },
+      "relationName": "\"daffleshop\".\"main\".\"local_order_enrichment\""
+    },
+    "model.daffleshop.local_revenue_summary": {
+      "id": "model.daffleshop.local_revenue_summary",
+      "name": "local_revenue_summary",
+      "fullName": "model.daffleshop.local_revenue_summary",
+      "nodeType": "model",
+      "materialized": "table",
+      "modelType": "unknown",
+      "database": "daffleshop",
+      "schema": "main",
+      "path": "models/mesh/local_revenue_summary.sql",
+      "description": "",
+      "contractEnforced": false,
+      "rawCode": "-- Aggregate revenue by order size and category\nselect\n    order_size,\n    fulfillment_category,\n    count(*) as order_count,\n    sum(amount) as total_revenue,\n    avg(amount) as avg_order_value,\n    count(distinct customer_id) as distinct_customers\nfrom {{ ref('local_order_enrichment') }}\ngroup by 1, 2",
+      "compiledCode": "-- Aggregate revenue by order size and category\nselect\n    order_size,\n    fulfillment_category,\n    count(*) as order_count,\n    sum(amount) as total_revenue,\n    avg(amount) as avg_order_value,\n    count(distinct customer_id) as distinct_customers\nfrom \"daffleshop\".\"main\".\"local_order_enrichment\"\ngroup by 1, 2",
+      "refs": [
+        {
+          "name": "local_order_enrichment",
+          "package": null,
+          "version": null
+        }
+      ],
+      "tags": [],
+      "columns": {
+        "order_size": {
+          "columnName": "order_size",
+          "hasLineage": true,
+          "dataType": "VARCHAR",
+          "description": "",
+          "tests": [
+            {
+              "unique_id": "test.daffleshop.not_null_local_revenue_summary_order_size.452d4cfdec",
+              "name": "not_null",
+              "namespace": null,
+              "config": {
+                "severity": "ERROR",
+                "warn_if": "!= 0",
+                "error_if": "!= 0"
+              },
+              "kwargs": {
+                "column_name": "order_size",
+                "model": "{{ get_where_subquery(ref('local_revenue_summary')) }}"
+              },
+              "compiled_code": "\n    \n    \n\n\n\nselect order_size\nfrom \"daffleshop\".\"main\".\"local_revenue_summary\"\nwhere order_size is null\n\n\n"
+            }
+          ],
+          "lineageType": "pass-through"
+        },
+        "fulfillment_category": {
+          "columnName": "fulfillment_category",
+          "hasLineage": true,
+          "dataType": "VARCHAR",
+          "lineageType": "pass-through"
+        },
+        "order_count": {
+          "columnName": "order_count",
+          "hasLineage": true,
+          "dataType": "BIGINT",
+          "lineageType": "unknown"
+        },
+        "total_revenue": {
+          "columnName": "total_revenue",
+          "hasLineage": true,
+          "dataType": "DOUBLE",
+          "lineageType": "transformation"
+        },
+        "avg_order_value": {
+          "columnName": "avg_order_value",
+          "hasLineage": true,
+          "dataType": "DOUBLE",
+          "lineageType": "transformation"
+        },
+        "distinct_customers": {
+          "columnName": "distinct_customers",
+          "hasLineage": true,
+          "dataType": "BIGINT",
+          "lineageType": "transformation"
+        }
+      },
+      "relationName": "\"daffleshop\".\"main\".\"local_revenue_summary\""
+    },
+    "source.daffleshop.jaffleshop.public_orders": {
+      "id": "source.daffleshop.jaffleshop.public_orders",
+      "name": "public_orders",
+      "fullName": "source.daffleshop.jaffleshop.public_orders",
+      "nodeType": "source",
+      "materialized": "unknown",
+      "modelType": "unknown",
+      "database": "daffleshop",
+      "schema": "main",
+      "path": "models/mesh/mesh_schema.yml",
+      "description": "",
+      "contractEnforced": null,
+      "rawCode": null,
+      "compiledCode": null,
+      "refs": [],
+      "tags": [],
+      "columns": {
+        "order_id": {
+          "columnName": "order_id",
+          "hasLineage": true,
+          "dataType": "INTEGER"
+        },
+        "customer_id": {
+          "columnName": "customer_id",
+          "hasLineage": true,
+          "dataType": "INTEGER"
+        },
+        "order_date": {
+          "columnName": "order_date",
+          "hasLineage": true,
+          "dataType": "DATE"
+        },
+        "status": {
+          "columnName": "status",
+          "hasLineage": true,
+          "dataType": "VARCHAR"
+        },
+        "amount": {
+          "columnName": "amount",
+          "hasLineage": true,
+          "dataType": "DOUBLE"
+        }
+      },
+      "relationName": "\"daffleshop\".\"main\".\"public_orders\""
+    },
+    "model.daffleshop.jaffle_order_status": {
+      "id": "model.daffleshop.jaffle_order_status",
+      "name": "jaffle_order_status",
+      "fullName": "model.daffleshop.jaffle_order_status",
+      "nodeType": "model",
+      "materialized": "table",
+      "modelType": "unknown",
+      "database": "daffleshop",
+      "schema": "main",
+      "path": "models/mesh/jaffle_order_status.sql",
+      "description": "",
+      "contractEnforced": false,
+      "rawCode": "-- Order status summary from jaffleshop public model\nselect\n    status,\n    orders_count,\n    customers_count,\n    total_amount,\n    avg_order_value\nfrom {{ source('jaffleshop', 'public_order_status_summary') }}",
+      "compiledCode": "-- Order status summary from jaffleshop public model\nselect\n    status,\n    orders_count,\n    customers_count,\n    total_amount,\n    avg_order_value\nfrom \"daffleshop\".\"main\".\"public_order_status_summary\"",
+      "refs": [],
+      "tags": [],
+      "columns": {
+        "status": {
+          "columnName": "status",
+          "hasLineage": true,
+          "dataType": "VARCHAR",
+          "description": "",
+          "tests": [
+            {
+              "unique_id": "test.daffleshop.not_null_jaffle_order_status_status.4c942d44a8",
+              "name": "not_null",
+              "namespace": null,
+              "config": {
+                "severity": "ERROR",
+                "warn_if": "!= 0",
+                "error_if": "!= 0"
+              },
+              "kwargs": {
+                "column_name": "status",
+                "model": "{{ get_where_subquery(ref('jaffle_order_status')) }}"
+              },
+              "compiled_code": "\n    \n    \n\n\n\nselect status\nfrom \"daffleshop\".\"main\".\"jaffle_order_status\"\nwhere status is null\n\n\n"
+            }
+          ],
+          "lineageType": "pass-through"
+        },
+        "orders_count": {
+          "columnName": "orders_count",
+          "hasLineage": true,
+          "dataType": "BIGINT",
+          "lineageType": "pass-through"
+        },
+        "customers_count": {
+          "columnName": "customers_count",
+          "hasLineage": true,
+          "dataType": "BIGINT",
+          "lineageType": "pass-through"
+        },
+        "total_amount": {
+          "columnName": "total_amount",
+          "hasLineage": true,
+          "dataType": "DOUBLE",
+          "lineageType": "pass-through"
+        },
+        "avg_order_value": {
+          "columnName": "avg_order_value",
+          "hasLineage": true,
+          "dataType": "DOUBLE",
+          "lineageType": "pass-through"
+        }
+      },
+      "relationName": "\"daffleshop\".\"main\".\"jaffle_order_status\""
+    },
+    "source.daffleshop.jaffleshop.public_order_status_summary": {
+      "id": "source.daffleshop.jaffleshop.public_order_status_summary",
+      "name": "public_order_status_summary",
+      "fullName": "source.daffleshop.jaffleshop.public_order_status_summary",
+      "nodeType": "source",
+      "materialized": "unknown",
+      "modelType": "unknown",
+      "database": "daffleshop",
+      "schema": "main",
+      "path": "models/mesh/mesh_schema.yml",
+      "description": "",
+      "contractEnforced": null,
+      "rawCode": null,
+      "compiledCode": null,
+      "refs": [],
+      "tags": [],
+      "columns": {
+        "status": {
+          "columnName": "status",
+          "hasLineage": true,
+          "dataType": "VARCHAR"
+        },
+        "orders_count": {
+          "columnName": "orders_count",
+          "hasLineage": true,
+          "dataType": "BIGINT"
+        },
+        "customers_count": {
+          "columnName": "customers_count",
+          "hasLineage": true,
+          "dataType": "BIGINT"
+        },
+        "total_amount": {
+          "columnName": "total_amount",
+          "hasLineage": true,
+          "dataType": "DOUBLE"
+        },
+        "avg_order_value": {
+          "columnName": "avg_order_value",
+          "hasLineage": true,
+          "dataType": "DOUBLE"
+        }
+      },
+      "relationName": "\"daffleshop\".\"main\".\"public_order_status_summary\""
+    },
+    "model.daffleshop.jaffle_revenue_trends": {
+      "id": "model.daffleshop.jaffle_revenue_trends",
+      "name": "jaffle_revenue_trends",
+      "fullName": "model.daffleshop.jaffle_revenue_trends",
+      "nodeType": "model",
+      "materialized": "table",
+      "modelType": "unknown",
+      "database": "daffleshop",
+      "schema": "main",
+      "path": "models/mesh/jaffle_revenue_trends.sql",
+      "description": "",
+      "contractEnforced": false,
+      "rawCode": "-- Daily revenue trends from jaffleshop public model\nselect\n    order_date,\n    orders_count,\n    customers_count,\n    gross_revenue,\n    avg_order_value\nfrom {{ source('jaffleshop', 'public_daily_revenue') }}",
+      "compiledCode": "-- Daily revenue trends from jaffleshop public model\nselect\n    order_date,\n    orders_count,\n    customers_count,\n    gross_revenue,\n    avg_order_value\nfrom \"daffleshop\".\"main\".\"public_daily_revenue\"",
+      "refs": [],
+      "tags": [],
+      "columns": {
+        "order_date": {
+          "columnName": "order_date",
+          "hasLineage": true,
+          "dataType": "DATE",
+          "description": "",
+          "tests": [
+            {
+              "unique_id": "test.daffleshop.not_null_jaffle_revenue_trends_order_date.b1fbd713c0",
+              "name": "not_null",
+              "namespace": null,
+              "config": {
+                "severity": "ERROR",
+                "warn_if": "!= 0",
+                "error_if": "!= 0"
+              },
+              "kwargs": {
+                "column_name": "order_date",
+                "model": "{{ get_where_subquery(ref('jaffle_revenue_trends')) }}"
+              },
+              "compiled_code": "\n    \n    \n\n\n\nselect order_date\nfrom \"daffleshop\".\"main\".\"jaffle_revenue_trends\"\nwhere order_date is null\n\n\n"
+            }
+          ],
+          "lineageType": "pass-through"
+        },
+        "orders_count": {
+          "columnName": "orders_count",
+          "hasLineage": true,
+          "dataType": "BIGINT",
+          "lineageType": "pass-through"
+        },
+        "customers_count": {
+          "columnName": "customers_count",
+          "hasLineage": true,
+          "dataType": "BIGINT",
+          "lineageType": "pass-through"
+        },
+        "gross_revenue": {
+          "columnName": "gross_revenue",
+          "hasLineage": true,
+          "dataType": "DOUBLE",
+          "lineageType": "pass-through"
+        },
+        "avg_order_value": {
+          "columnName": "avg_order_value",
+          "hasLineage": true,
+          "dataType": "DOUBLE",
+          "lineageType": "pass-through"
+        }
+      },
+      "relationName": "\"daffleshop\".\"main\".\"jaffle_revenue_trends\""
+    },
+    "source.daffleshop.jaffleshop.public_daily_revenue": {
+      "id": "source.daffleshop.jaffleshop.public_daily_revenue",
+      "name": "public_daily_revenue",
+      "fullName": "source.daffleshop.jaffleshop.public_daily_revenue",
+      "nodeType": "source",
+      "materialized": "unknown",
+      "modelType": "unknown",
+      "database": "daffleshop",
+      "schema": "main",
+      "path": "models/mesh/mesh_schema.yml",
+      "description": "",
+      "contractEnforced": null,
+      "rawCode": null,
+      "compiledCode": null,
+      "refs": [],
+      "tags": [],
+      "columns": {
+        "order_date": {
+          "columnName": "order_date",
+          "hasLineage": true,
+          "dataType": "DATE"
+        },
+        "orders_count": {
+          "columnName": "orders_count",
+          "hasLineage": true,
+          "dataType": "BIGINT"
+        },
+        "customers_count": {
+          "columnName": "customers_count",
+          "hasLineage": true,
+          "dataType": "BIGINT"
+        },
+        "gross_revenue": {
+          "columnName": "gross_revenue",
+          "hasLineage": true,
+          "dataType": "DOUBLE"
+        },
+        "avg_order_value": {
+          "columnName": "avg_order_value",
+          "hasLineage": true,
+          "dataType": "DOUBLE"
+        }
+      },
+      "relationName": "\"daffleshop\".\"main\".\"public_daily_revenue\""
+    }
+  },
+  "lineage": {
+    "edges": [
+      {
+        "id": 1,
+        "source": "model.daffleshop.jaffle_order_details",
+        "target": "model.daffleshop.colibri_union_lineage",
+        "sourceColumn": "order_id",
+        "targetColumn": "order_id"
+      },
+      {
+        "id": 2,
+        "source": "model.daffleshop.local_order_enrichment",
+        "target": "model.daffleshop.colibri_union_lineage",
+        "sourceColumn": "order_id",
+        "targetColumn": "order_id"
+      },
+      {
+        "id": 3,
+        "source": "model.daffleshop.jaffle_order_details",
+        "target": "model.daffleshop.colibri_union_lineage",
+        "sourceColumn": "customer_id",
+        "targetColumn": "customer_id"
+      },
+      {
+        "id": 4,
+        "source": "model.daffleshop.local_order_enrichment",
+        "target": "model.daffleshop.colibri_union_lineage",
+        "sourceColumn": "customer_id",
+        "targetColumn": "customer_id"
+      },
+      {
+        "id": 5,
+        "source": "model.daffleshop.jaffle_order_details",
+        "target": "model.daffleshop.colibri_union_lineage",
+        "sourceColumn": "order_date",
+        "targetColumn": "order_date"
+      },
+      {
+        "id": 6,
+        "source": "model.daffleshop.local_order_enrichment",
+        "target": "model.daffleshop.colibri_union_lineage",
+        "sourceColumn": "order_date",
+        "targetColumn": "order_date"
+      },
+      {
+        "id": 7,
+        "source": "model.daffleshop.jaffle_order_details",
+        "target": "model.daffleshop.colibri_union_lineage",
+        "sourceColumn": "status",
+        "targetColumn": "status"
+      },
+      {
+        "id": 8,
+        "source": "model.daffleshop.local_order_enrichment",
+        "target": "model.daffleshop.colibri_union_lineage",
+        "sourceColumn": "status",
+        "targetColumn": "status"
+      },
+      {
+        "id": 9,
+        "source": "model.daffleshop.jaffle_order_details",
+        "target": "model.daffleshop.colibri_union_lineage",
+        "sourceColumn": "amount",
+        "targetColumn": "amount"
+      },
+      {
+        "id": 10,
+        "source": "model.daffleshop.local_order_enrichment",
+        "target": "model.daffleshop.colibri_union_lineage",
+        "sourceColumn": "amount",
+        "targetColumn": "amount"
+      },
+      {
+        "id": 11,
+        "source": "model.daffleshop.local_order_enrichment",
+        "target": "model.daffleshop.colibri_union_lineage",
+        "sourceColumn": "order_size",
+        "targetColumn": "order_size"
+      },
+      {
+        "id": 12,
+        "source": "model.daffleshop.local_revenue_summary",
+        "target": "model.daffleshop.colibri_union_lineage",
+        "sourceColumn": "order_size",
+        "targetColumn": "order_size"
+      },
+      {
+        "id": 13,
+        "source": "model.daffleshop.local_order_enrichment",
+        "target": "model.daffleshop.colibri_union_lineage",
+        "sourceColumn": "fulfillment_category",
+        "targetColumn": "fulfillment_category"
+      },
+      {
+        "id": 14,
+        "source": "model.daffleshop.local_revenue_summary",
+        "target": "model.daffleshop.colibri_union_lineage",
+        "sourceColumn": "fulfillment_category",
+        "targetColumn": "fulfillment_category"
+      },
+      {
+        "id": 15,
+        "source": "model.daffleshop.local_revenue_summary",
+        "target": "model.daffleshop.colibri_union_lineage",
+        "sourceColumn": "order_count",
+        "targetColumn": "order_count"
+      },
+      {
+        "id": 16,
+        "source": "model.daffleshop.local_revenue_summary",
+        "target": "model.daffleshop.colibri_union_lineage",
+        "sourceColumn": "total_revenue",
+        "targetColumn": "total_revenue"
+      },
+      {
+        "id": 17,
+        "source": "source.daffleshop.jaffleshop.public_orders",
+        "target": "model.daffleshop.jaffle_order_details",
+        "sourceColumn": "order_id",
+        "targetColumn": "order_id"
+      },
+      {
+        "id": 18,
+        "source": "source.daffleshop.jaffleshop.public_orders",
+        "target": "model.daffleshop.jaffle_order_details",
+        "sourceColumn": "customer_id",
+        "targetColumn": "customer_id"
+      },
+      {
+        "id": 19,
+        "source": "source.daffleshop.jaffleshop.public_orders",
+        "target": "model.daffleshop.jaffle_order_details",
+        "sourceColumn": "order_date",
+        "targetColumn": "order_date"
+      },
+      {
+        "id": 20,
+        "source": "source.daffleshop.jaffleshop.public_orders",
+        "target": "model.daffleshop.jaffle_order_details",
+        "sourceColumn": "status",
+        "targetColumn": "status"
+      },
+      {
+        "id": 21,
+        "source": "source.daffleshop.jaffleshop.public_orders",
+        "target": "model.daffleshop.jaffle_order_details",
+        "sourceColumn": "amount",
+        "targetColumn": "amount"
+      },
+      {
+        "id": 22,
+        "source": "source.daffleshop.jaffleshop.public_order_status_summary",
+        "target": "model.daffleshop.jaffle_order_status",
+        "sourceColumn": "status",
+        "targetColumn": "status"
+      },
+      {
+        "id": 23,
+        "source": "source.daffleshop.jaffleshop.public_order_status_summary",
+        "target": "model.daffleshop.jaffle_order_status",
+        "sourceColumn": "orders_count",
+        "targetColumn": "orders_count"
+      },
+      {
+        "id": 24,
+        "source": "source.daffleshop.jaffleshop.public_order_status_summary",
+        "target": "model.daffleshop.jaffle_order_status",
+        "sourceColumn": "customers_count",
+        "targetColumn": "customers_count"
+      },
+      {
+        "id": 25,
+        "source": "source.daffleshop.jaffleshop.public_order_status_summary",
+        "target": "model.daffleshop.jaffle_order_status",
+        "sourceColumn": "total_amount",
+        "targetColumn": "total_amount"
+      },
+      {
+        "id": 26,
+        "source": "source.daffleshop.jaffleshop.public_order_status_summary",
+        "target": "model.daffleshop.jaffle_order_status",
+        "sourceColumn": "avg_order_value",
+        "targetColumn": "avg_order_value"
+      },
+      {
+        "id": 27,
+        "source": "source.daffleshop.jaffleshop.public_daily_revenue",
+        "target": "model.daffleshop.jaffle_revenue_trends",
+        "sourceColumn": "order_date",
+        "targetColumn": "order_date"
+      },
+      {
+        "id": 28,
+        "source": "source.daffleshop.jaffleshop.public_daily_revenue",
+        "target": "model.daffleshop.jaffle_revenue_trends",
+        "sourceColumn": "orders_count",
+        "targetColumn": "orders_count"
+      },
+      {
+        "id": 29,
+        "source": "source.daffleshop.jaffleshop.public_daily_revenue",
+        "target": "model.daffleshop.jaffle_revenue_trends",
+        "sourceColumn": "customers_count",
+        "targetColumn": "customers_count"
+      },
+      {
+        "id": 30,
+        "source": "source.daffleshop.jaffleshop.public_daily_revenue",
+        "target": "model.daffleshop.jaffle_revenue_trends",
+        "sourceColumn": "gross_revenue",
+        "targetColumn": "gross_revenue"
+      },
+      {
+        "id": 31,
+        "source": "source.daffleshop.jaffleshop.public_daily_revenue",
+        "target": "model.daffleshop.jaffle_revenue_trends",
+        "sourceColumn": "avg_order_value",
+        "targetColumn": "avg_order_value"
+      },
+      {
+        "id": 32,
+        "source": "model.daffleshop.jaffle_order_details",
+        "target": "model.daffleshop.local_order_enrichment",
+        "sourceColumn": "order_id",
+        "targetColumn": "order_id"
+      },
+      {
+        "id": 33,
+        "source": "model.daffleshop.jaffle_order_details",
+        "target": "model.daffleshop.local_order_enrichment",
+        "sourceColumn": "customer_id",
+        "targetColumn": "customer_id"
+      },
+      {
+        "id": 34,
+        "source": "model.daffleshop.jaffle_order_details",
+        "target": "model.daffleshop.local_order_enrichment",
+        "sourceColumn": "order_date",
+        "targetColumn": "order_date"
+      },
+      {
+        "id": 35,
+        "source": "model.daffleshop.jaffle_order_details",
+        "target": "model.daffleshop.local_order_enrichment",
+        "sourceColumn": "status",
+        "targetColumn": "status"
+      },
+      {
+        "id": 36,
+        "source": "model.daffleshop.jaffle_order_details",
+        "target": "model.daffleshop.local_order_enrichment",
+        "sourceColumn": "amount",
+        "targetColumn": "amount"
+      },
+      {
+        "id": 37,
+        "source": "model.daffleshop.jaffle_order_details",
+        "target": "model.daffleshop.local_order_enrichment",
+        "sourceColumn": "amount",
+        "targetColumn": "order_size"
+      },
+      {
+        "id": 38,
+        "source": "model.daffleshop.jaffle_order_details",
+        "target": "model.daffleshop.local_order_enrichment",
+        "sourceColumn": "status",
+        "targetColumn": "fulfillment_category"
+      },
+      {
+        "id": 39,
+        "source": "model.daffleshop.local_order_enrichment",
+        "target": "model.daffleshop.local_revenue_summary",
+        "sourceColumn": "order_size",
+        "targetColumn": "order_size"
+      },
+      {
+        "id": 40,
+        "source": "model.daffleshop.local_order_enrichment",
+        "target": "model.daffleshop.local_revenue_summary",
+        "sourceColumn": "fulfillment_category",
+        "targetColumn": "fulfillment_category"
+      },
+      {
+        "id": 41,
+        "source": "model.daffleshop.local_order_enrichment",
+        "target": "model.daffleshop.local_revenue_summary",
+        "sourceColumn": "amount",
+        "targetColumn": "total_revenue"
+      },
+      {
+        "id": 42,
+        "source": "model.daffleshop.local_order_enrichment",
+        "target": "model.daffleshop.local_revenue_summary",
+        "sourceColumn": "amount",
+        "targetColumn": "avg_order_value"
+      },
+      {
+        "id": 43,
+        "source": "model.daffleshop.local_order_enrichment",
+        "target": "model.daffleshop.local_revenue_summary",
+        "sourceColumn": "customer_id",
+        "targetColumn": "distinct_customers"
+      },
+      {
+        "id": 44,
+        "source": "model.daffleshop.jaffle_order_details",
+        "target": "model.daffleshop.colibri_union_lineage",
+        "sourceColumn": "",
+        "targetColumn": ""
+      },
+      {
+        "id": 45,
+        "source": "model.daffleshop.local_order_enrichment",
+        "target": "model.daffleshop.colibri_union_lineage",
+        "sourceColumn": "",
+        "targetColumn": ""
+      },
+      {
+        "id": 46,
+        "source": "model.daffleshop.local_revenue_summary",
+        "target": "model.daffleshop.colibri_union_lineage",
+        "sourceColumn": "",
+        "targetColumn": ""
+      },
+      {
+        "id": 47,
+        "source": "source.daffleshop.jaffleshop.public_orders",
+        "target": "model.daffleshop.jaffle_order_details",
+        "sourceColumn": "",
+        "targetColumn": ""
+      },
+      {
+        "id": 48,
+        "source": "source.daffleshop.jaffleshop.public_order_status_summary",
+        "target": "model.daffleshop.jaffle_order_status",
+        "sourceColumn": "",
+        "targetColumn": ""
+      },
+      {
+        "id": 49,
+        "source": "source.daffleshop.jaffleshop.public_daily_revenue",
+        "target": "model.daffleshop.jaffle_revenue_trends",
+        "sourceColumn": "",
+        "targetColumn": ""
+      },
+      {
+        "id": 50,
+        "source": "model.daffleshop.jaffle_order_details",
+        "target": "model.daffleshop.local_order_enrichment",
+        "sourceColumn": "",
+        "targetColumn": ""
+      },
+      {
+        "id": 51,
+        "source": "model.daffleshop.local_order_enrichment",
+        "target": "model.daffleshop.local_revenue_summary",
+        "sourceColumn": "",
+        "targetColumn": ""
+      }
+    ],
+    "parents": {
+      "model.daffleshop.colibri_union_lineage": {
+        "order_id": [
+          {
+            "column": "order_id",
+            "dbt_node": "model.daffleshop.jaffle_order_details",
+            "lineage_type": "transformation"
+          },
+          {
+            "column": "order_id",
+            "dbt_node": "model.daffleshop.local_order_enrichment",
+            "lineage_type": "transformation"
+          }
+        ],
+        "customer_id": [
+          {
+            "column": "customer_id",
+            "dbt_node": "model.daffleshop.jaffle_order_details",
+            "lineage_type": "transformation"
+          },
+          {
+            "column": "customer_id",
+            "dbt_node": "model.daffleshop.local_order_enrichment",
+            "lineage_type": "transformation"
+          }
+        ],
+        "order_date": [
+          {
+            "column": "order_date",
+            "dbt_node": "model.daffleshop.jaffle_order_details",
+            "lineage_type": "transformation"
+          },
+          {
+            "column": "order_date",
+            "dbt_node": "model.daffleshop.local_order_enrichment",
+            "lineage_type": "transformation"
+          }
+        ],
+        "status": [
+          {
+            "column": "status",
+            "dbt_node": "model.daffleshop.jaffle_order_details",
+            "lineage_type": "transformation"
+          },
+          {
+            "column": "status",
+            "dbt_node": "model.daffleshop.local_order_enrichment",
+            "lineage_type": "transformation"
+          }
+        ],
+        "amount": [
+          {
+            "column": "amount",
+            "dbt_node": "model.daffleshop.jaffle_order_details",
+            "lineage_type": "transformation"
+          },
+          {
+            "column": "amount",
+            "dbt_node": "model.daffleshop.local_order_enrichment",
+            "lineage_type": "transformation"
+          }
+        ],
+        "order_size": [
+          {
+            "column": "order_size",
+            "dbt_node": "model.daffleshop.local_order_enrichment",
+            "lineage_type": "transformation"
+          },
+          {
+            "column": "order_size",
+            "dbt_node": "model.daffleshop.local_revenue_summary",
+            "lineage_type": "transformation"
+          }
+        ],
+        "fulfillment_category": [
+          {
+            "column": "fulfillment_category",
+            "dbt_node": "model.daffleshop.local_order_enrichment",
+            "lineage_type": "transformation"
+          },
+          {
+            "column": "fulfillment_category",
+            "dbt_node": "model.daffleshop.local_revenue_summary",
+            "lineage_type": "transformation"
+          }
+        ],
+        "order_count": [
+          {
+            "column": "order_count",
+            "dbt_node": "model.daffleshop.local_revenue_summary",
+            "lineage_type": "transformation"
+          }
+        ],
+        "total_revenue": [
+          {
+            "column": "total_revenue",
+            "dbt_node": "model.daffleshop.local_revenue_summary",
+            "lineage_type": "transformation"
+          }
+        ],
+        "record_source": []
+      },
+      "model.daffleshop.jaffle_order_details": {
+        "order_id": [
+          {
+            "column": "order_id",
+            "dbt_node": "source.daffleshop.jaffleshop.public_orders",
+            "lineage_type": "pass-through"
+          }
+        ],
+        "customer_id": [
+          {
+            "column": "customer_id",
+            "dbt_node": "source.daffleshop.jaffleshop.public_orders",
+            "lineage_type": "pass-through"
+          }
+        ],
+        "order_date": [
+          {
+            "column": "order_date",
+            "dbt_node": "source.daffleshop.jaffleshop.public_orders",
+            "lineage_type": "pass-through"
+          }
+        ],
+        "status": [
+          {
+            "column": "status",
+            "dbt_node": "source.daffleshop.jaffleshop.public_orders",
+            "lineage_type": "pass-through"
+          }
+        ],
+        "amount": [
+          {
+            "column": "amount",
+            "dbt_node": "source.daffleshop.jaffleshop.public_orders",
+            "lineage_type": "pass-through"
+          }
+        ]
+      },
+      "model.daffleshop.jaffle_order_status": {
+        "status": [
+          {
+            "column": "status",
+            "dbt_node": "source.daffleshop.jaffleshop.public_order_status_summary",
+            "lineage_type": "pass-through"
+          }
+        ],
+        "orders_count": [
+          {
+            "column": "orders_count",
+            "dbt_node": "source.daffleshop.jaffleshop.public_order_status_summary",
+            "lineage_type": "pass-through"
+          }
+        ],
+        "customers_count": [
+          {
+            "column": "customers_count",
+            "dbt_node": "source.daffleshop.jaffleshop.public_order_status_summary",
+            "lineage_type": "pass-through"
+          }
+        ],
+        "total_amount": [
+          {
+            "column": "total_amount",
+            "dbt_node": "source.daffleshop.jaffleshop.public_order_status_summary",
+            "lineage_type": "pass-through"
+          }
+        ],
+        "avg_order_value": [
+          {
+            "column": "avg_order_value",
+            "dbt_node": "source.daffleshop.jaffleshop.public_order_status_summary",
+            "lineage_type": "pass-through"
+          }
+        ]
+      },
+      "model.daffleshop.jaffle_revenue_trends": {
+        "order_date": [
+          {
+            "column": "order_date",
+            "dbt_node": "source.daffleshop.jaffleshop.public_daily_revenue",
+            "lineage_type": "pass-through"
+          }
+        ],
+        "orders_count": [
+          {
+            "column": "orders_count",
+            "dbt_node": "source.daffleshop.jaffleshop.public_daily_revenue",
+            "lineage_type": "pass-through"
+          }
+        ],
+        "customers_count": [
+          {
+            "column": "customers_count",
+            "dbt_node": "source.daffleshop.jaffleshop.public_daily_revenue",
+            "lineage_type": "pass-through"
+          }
+        ],
+        "gross_revenue": [
+          {
+            "column": "gross_revenue",
+            "dbt_node": "source.daffleshop.jaffleshop.public_daily_revenue",
+            "lineage_type": "pass-through"
+          }
+        ],
+        "avg_order_value": [
+          {
+            "column": "avg_order_value",
+            "dbt_node": "source.daffleshop.jaffleshop.public_daily_revenue",
+            "lineage_type": "pass-through"
+          }
+        ]
+      },
+      "model.daffleshop.local_order_enrichment": {
+        "order_id": [
+          {
+            "column": "order_id",
+            "dbt_node": "model.daffleshop.jaffle_order_details",
+            "lineage_type": "pass-through"
+          }
+        ],
+        "customer_id": [
+          {
+            "column": "customer_id",
+            "dbt_node": "model.daffleshop.jaffle_order_details",
+            "lineage_type": "pass-through"
+          }
+        ],
+        "order_date": [
+          {
+            "column": "order_date",
+            "dbt_node": "model.daffleshop.jaffle_order_details",
+            "lineage_type": "pass-through"
+          }
+        ],
+        "status": [
+          {
+            "column": "status",
+            "dbt_node": "model.daffleshop.jaffle_order_details",
+            "lineage_type": "pass-through"
+          }
+        ],
+        "amount": [
+          {
+            "column": "amount",
+            "dbt_node": "model.daffleshop.jaffle_order_details",
+            "lineage_type": "pass-through"
+          }
+        ],
+        "order_size": [
+          {
+            "column": "amount",
+            "dbt_node": "model.daffleshop.jaffle_order_details",
+            "lineage_type": "transformation"
+          }
+        ],
+        "fulfillment_category": [
+          {
+            "column": "status",
+            "dbt_node": "model.daffleshop.jaffle_order_details",
+            "lineage_type": "transformation"
+          }
+        ]
+      },
+      "model.daffleshop.local_revenue_summary": {
+        "order_size": [
+          {
+            "column": "order_size",
+            "dbt_node": "model.daffleshop.local_order_enrichment",
+            "lineage_type": "pass-through"
+          }
+        ],
+        "fulfillment_category": [
+          {
+            "column": "fulfillment_category",
+            "dbt_node": "model.daffleshop.local_order_enrichment",
+            "lineage_type": "pass-through"
+          }
+        ],
+        "order_count": [],
+        "total_revenue": [
+          {
+            "column": "amount",
+            "dbt_node": "model.daffleshop.local_order_enrichment",
+            "lineage_type": "transformation"
+          }
+        ],
+        "avg_order_value": [
+          {
+            "column": "amount",
+            "dbt_node": "model.daffleshop.local_order_enrichment",
+            "lineage_type": "transformation"
+          }
+        ],
+        "distinct_customers": [
+          {
+            "column": "customer_id",
+            "dbt_node": "model.daffleshop.local_order_enrichment",
+            "lineage_type": "transformation"
+          }
+        ]
+      }
+    },
+    "children": {
+      "model.daffleshop.jaffle_order_details": {
+        "order_id": [
+          {
+            "column": "order_id",
+            "dbt_node": "model.daffleshop.colibri_union_lineage"
+          },
+          {
+            "column": "order_id",
+            "dbt_node": "model.daffleshop.local_order_enrichment"
+          }
+        ],
+        "customer_id": [
+          {
+            "column": "customer_id",
+            "dbt_node": "model.daffleshop.colibri_union_lineage"
+          },
+          {
+            "column": "customer_id",
+            "dbt_node": "model.daffleshop.local_order_enrichment"
+          }
+        ],
+        "order_date": [
+          {
+            "column": "order_date",
+            "dbt_node": "model.daffleshop.colibri_union_lineage"
+          },
+          {
+            "column": "order_date",
+            "dbt_node": "model.daffleshop.local_order_enrichment"
+          }
+        ],
+        "status": [
+          {
+            "column": "status",
+            "dbt_node": "model.daffleshop.colibri_union_lineage"
+          },
+          {
+            "column": "status",
+            "dbt_node": "model.daffleshop.local_order_enrichment"
+          },
+          {
+            "column": "fulfillment_category",
+            "dbt_node": "model.daffleshop.local_order_enrichment"
+          }
+        ],
+        "amount": [
+          {
+            "column": "amount",
+            "dbt_node": "model.daffleshop.colibri_union_lineage"
+          },
+          {
+            "column": "amount",
+            "dbt_node": "model.daffleshop.local_order_enrichment"
+          },
+          {
+            "column": "order_size",
+            "dbt_node": "model.daffleshop.local_order_enrichment"
+          }
+        ]
+      },
+      "model.daffleshop.local_order_enrichment": {
+        "order_id": [
+          {
+            "column": "order_id",
+            "dbt_node": "model.daffleshop.colibri_union_lineage"
+          }
+        ],
+        "customer_id": [
+          {
+            "column": "customer_id",
+            "dbt_node": "model.daffleshop.colibri_union_lineage"
+          },
+          {
+            "column": "distinct_customers",
+            "dbt_node": "model.daffleshop.local_revenue_summary"
+          }
+        ],
+        "order_date": [
+          {
+            "column": "order_date",
+            "dbt_node": "model.daffleshop.colibri_union_lineage"
+          }
+        ],
+        "status": [
+          {
+            "column": "status",
+            "dbt_node": "model.daffleshop.colibri_union_lineage"
+          }
+        ],
+        "amount": [
+          {
+            "column": "amount",
+            "dbt_node": "model.daffleshop.colibri_union_lineage"
+          },
+          {
+            "column": "total_revenue",
+            "dbt_node": "model.daffleshop.local_revenue_summary"
+          },
+          {
+            "column": "avg_order_value",
+            "dbt_node": "model.daffleshop.local_revenue_summary"
+          }
+        ],
+        "order_size": [
+          {
+            "column": "order_size",
+            "dbt_node": "model.daffleshop.colibri_union_lineage"
+          },
+          {
+            "column": "order_size",
+            "dbt_node": "model.daffleshop.local_revenue_summary"
+          }
+        ],
+        "fulfillment_category": [
+          {
+            "column": "fulfillment_category",
+            "dbt_node": "model.daffleshop.colibri_union_lineage"
+          },
+          {
+            "column": "fulfillment_category",
+            "dbt_node": "model.daffleshop.local_revenue_summary"
+          }
+        ]
+      },
+      "model.daffleshop.local_revenue_summary": {
+        "order_size": [
+          {
+            "column": "order_size",
+            "dbt_node": "model.daffleshop.colibri_union_lineage"
+          }
+        ],
+        "fulfillment_category": [
+          {
+            "column": "fulfillment_category",
+            "dbt_node": "model.daffleshop.colibri_union_lineage"
+          }
+        ],
+        "order_count": [
+          {
+            "column": "order_count",
+            "dbt_node": "model.daffleshop.colibri_union_lineage"
+          }
+        ],
+        "total_revenue": [
+          {
+            "column": "total_revenue",
+            "dbt_node": "model.daffleshop.colibri_union_lineage"
+          }
+        ]
+      },
+      "source.daffleshop.jaffleshop.public_orders": {
+        "order_id": [
+          {
+            "column": "order_id",
+            "dbt_node": "model.daffleshop.jaffle_order_details"
+          }
+        ],
+        "customer_id": [
+          {
+            "column": "customer_id",
+            "dbt_node": "model.daffleshop.jaffle_order_details"
+          }
+        ],
+        "order_date": [
+          {
+            "column": "order_date",
+            "dbt_node": "model.daffleshop.jaffle_order_details"
+          }
+        ],
+        "status": [
+          {
+            "column": "status",
+            "dbt_node": "model.daffleshop.jaffle_order_details"
+          }
+        ],
+        "amount": [
+          {
+            "column": "amount",
+            "dbt_node": "model.daffleshop.jaffle_order_details"
+          }
+        ]
+      },
+      "source.daffleshop.jaffleshop.public_order_status_summary": {
+        "status": [
+          {
+            "column": "status",
+            "dbt_node": "model.daffleshop.jaffle_order_status"
+          }
+        ],
+        "orders_count": [
+          {
+            "column": "orders_count",
+            "dbt_node": "model.daffleshop.jaffle_order_status"
+          }
+        ],
+        "customers_count": [
+          {
+            "column": "customers_count",
+            "dbt_node": "model.daffleshop.jaffle_order_status"
+          }
+        ],
+        "total_amount": [
+          {
+            "column": "total_amount",
+            "dbt_node": "model.daffleshop.jaffle_order_status"
+          }
+        ],
+        "avg_order_value": [
+          {
+            "column": "avg_order_value",
+            "dbt_node": "model.daffleshop.jaffle_order_status"
+          }
+        ]
+      },
+      "source.daffleshop.jaffleshop.public_daily_revenue": {
+        "order_date": [
+          {
+            "column": "order_date",
+            "dbt_node": "model.daffleshop.jaffle_revenue_trends"
+          }
+        ],
+        "orders_count": [
+          {
+            "column": "orders_count",
+            "dbt_node": "model.daffleshop.jaffle_revenue_trends"
+          }
+        ],
+        "customers_count": [
+          {
+            "column": "customers_count",
+            "dbt_node": "model.daffleshop.jaffle_revenue_trends"
+          }
+        ],
+        "gross_revenue": [
+          {
+            "column": "gross_revenue",
+            "dbt_node": "model.daffleshop.jaffle_revenue_trends"
+          }
+        ],
+        "avg_order_value": [
+          {
+            "column": "avg_order_value",
+            "dbt_node": "model.daffleshop.jaffle_revenue_trends"
+          }
+        ]
+      }
+    }
+  },
+  "tree": {
+    "byDatabase": {
+      "daffleshop": {
+        "main": [
+          "model.daffleshop.colibri_union_lineage",
+          "model.daffleshop.jaffle_order_details",
+          "model.daffleshop.jaffle_order_status",
+          "model.daffleshop.jaffle_revenue_trends",
+          "model.daffleshop.local_order_enrichment",
+          "model.daffleshop.local_revenue_summary",
+          "source.daffleshop.jaffleshop.public_daily_revenue",
+          "source.daffleshop.jaffleshop.public_order_status_summary",
+          "source.daffleshop.jaffleshop.public_orders"
+        ]
+      }
+    },
+    "byPath": {
+      "daffleshop": {
+        "models": {
+          "mesh": {
+            "__items__": [
+              "model.daffleshop.colibri_union_lineage",
+              "model.daffleshop.jaffle_order_details",
+              "model.daffleshop.jaffle_order_status",
+              "model.daffleshop.jaffle_revenue_trends",
+              "model.daffleshop.local_order_enrichment",
+              "model.daffleshop.local_revenue_summary"
+            ]
+          }
+        },
+        "sources": {
+          "models": {
+            "mesh": {
+              "main": {
+                "__items__": [
+                  "source.daffleshop.jaffleshop.public_daily_revenue",
+                  "source.daffleshop.jaffleshop.public_order_status_summary",
+                  "source.daffleshop.jaffleshop.public_orders"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

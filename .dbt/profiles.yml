@@ -1,0 +1,7 @@
+daffleshop:
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('DAFFLESHOP_DUCKDB_PATH', 'daffleshop.duckdb') }}"
+      threads: 4
+  target: dev

@@ -1,0 +1,49 @@
+version: 2
+
+sources:
+  - name: jaffleshop
+    database: daffleshop
+    schema: main
+    tables:
+      - name: public_orders
+      - name: public_daily_revenue
+      - name: public_order_status_summary
+
+models:
+  - name: jaffle_order_details
+    columns:
+      - name: order_id
+        tests:
+          - not_null
+          - unique
+
+  - name: jaffle_revenue_trends
+    columns:
+      - name: order_date
+        tests:
+          - not_null
+
+  - name: jaffle_order_status
+    columns:
+      - name: status
+        tests:
+          - not_null
+
+  - name: local_order_enrichment
+    columns:
+      - name: order_id
+        tests:
+          - not_null
+          - unique
+
+  - name: local_revenue_summary
+    columns:
+      - name: order_size
+        tests:
+          - not_null
+
+  - name: colibri_union_lineage
+    columns:
+      - name: record_source
+        tests:
+          - not_null
