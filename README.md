@@ -1,15 +1,74 @@
-# daffleshop (dbt mesh consumer)
+# daffleshop
 
-This dbt project consumes public models from `../jaffleshop`, focusing on order and revenue analytics.
+daffleshop is a downstream dbt consumer repo focused on order and revenue analytics.
+It consumes public models from `../jaffleshop` and uses the shared dbt-colibri PR workflow.
 
-## Quick start
+## What it does
+
+- Builds downstream analytics models
+- Depends on upstream public models from jaffleshop
+- Runs tests and docs generation
+- Reuses the shared PR impact workflow
+
+## Key features
+
+- Analytics-focused dbt project
+- Shared workflow for downstream impact comments
+- Easy to extend to more dbt repos later
+
+## Example commands
 
 ```bash
-cd /Users/n45413/dev/daffleshop
-source .venv/bin/activate
-export DBT_PROFILES_DIR=/Users/n45413/dev/daffleshop/.dbt
 dbt deps
 dbt run
 dbt test
 dbt docs generate
 ```
+
+Expected output:
+
+```text
+Finished running models/tests
+Catalog written to target/catalog.json
+Manifest written to target/manifest.json
+```
+
+## Unified Artifact Pipeline
+
+This repo is part of a unified dbt artifact pipeline shared across three repos (jaffleshop, baffleshop, daffleshop).
+
+### How it works
+
+1. **Deployment Pipeline** (`.github/workflows/deploy.yml`)
+   - Triggered on merge to `main`
+   - Runs: `dbt deps` → `dbt run` → `dbt test` → `dbt docs generate`
+   - Publishes artifacts (manifest.json, catalog.json) to the `dbt-colibri` artifacts-sync branch
+   - These artifacts are then merged into a unified master catalog
+
+2. **Master Artifact Merge** (in dbt-colibri)
+   - After all three repos publish their artifacts, dbt-colibri's deploy workflow:
+     - Fetches artifacts from all three projects
+     - Runs `colibri merge-artifacts` to create a unified manifest and catalog
+     - Stores merged artifacts at `combined-lineage/dist/_merged_artifacts/`
+   - The master artifacts enable cross-project blast-radius analysis
+
+3. **Cross-Project Blast Radius** (shared PR workflow)
+   - When a PR is opened, the shared workflow in dbt-colibri:
+     - Checks out the merged master catalog
+     - Analyzes changed models against ALL three projects' models
+     - Posts a PR comment showing downstream impact across the entire mesh
+   - This gives complete visibility into cross-project dependencies
+
+### Artifact Locations
+
+- **Individual artifacts**: Published to `dbt-colibri/artifacts/{repo_name}/`
+- **Master artifacts**: Stored at `dbt-colibri/combined-lineage/dist/_merged_artifacts/`
+- **Reference**: artifacts-sync branch in dbt-colibri
+
+## PR blast-radius workflow
+
+Workflow file:
+
+`.github/workflows/dbt-model-change-comment.yml`
+
+It posts a PR comment summarizing affected downstream models and columns using the master catalog to provide cross-project impact visibility.
